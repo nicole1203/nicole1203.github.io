@@ -1717,8 +1717,51 @@ function viewCriar(){
   </div>
   <section class="section"><h2 class="sec">Minhas publicações</h2><h3 style="margin:8px 0">Vagas</h3><div class="stack" id="minhasVagas">${minhasVagasHtml()}</div><h3 style="margin:16px 0 8px">Avisos e eventos</h3><div class="stack" id="minhasPosts">${minhasPostsHtml()}</div></section>`;
 }
+
+/* Cardápio de modelos para o professor: preenche o formulário; os trechos [entre colchetes] precisam ser completados. */
+const TPL = {
+ vaga:[
+  {n:"IC com bolsa (PIBIC/PIBITI)", tipo:"Nova vaga", t:"IC com bolsa em [tema do projeto]", s:"Vaga de iniciação científica com bolsa no projeto [nome do projeto]. O aluno vai [descrever em uma frase o que vai fazer] e acompanhar reuniões semanais do grupo. Resultado esperado: relatório parcial e final e, se possível, resumo para congresso.", r:"Estar regularmente matriculado em [curso(s)]\nTer cursado [disciplinas ou conhecimentos]\nDisponibilidade de [número] horas por semana", b:"Sim", m:"Presencial", a:["Engenharia"]},
+  {n:"IC voluntária", tipo:"Nova vaga", t:"IC voluntária em [tema do projeto]", s:"Vaga de iniciação científica voluntária no projeto [nome do projeto]. Boa opção para quem quer conhecer a rotina de pesquisa. O aluno poderá ser indicado a bolsa quando houver cota aberta, sem garantia.", r:"Interesse em [área]\nDisponibilidade de [número] horas por semana\nNão é necessário ter experiência prévia", b:"Não (voluntária)", m:"Presencial", a:["Engenharia"]},
+  {n:"Continuidade por desistência", tipo:"Continuidade por desistência", t:"Continuidade de IC em [tema do projeto]", s:"O projeto [nome do projeto] já está em andamento e precisa de um aluno para continuar de onde o anterior parou. Etapa atual: [descrever o estado do trabalho]. Material já produzido: [código, dados, relatório ou protótipo].", r:"Ler o material já produzido\nDisponibilidade de [número] horas por semana", b:"", m:"", a:["Engenharia"]},
+  {n:"IC em IA e visão computacional", tipo:"Nova vaga", t:"IC em visão computacional com redes neurais", s:"Projeto de [aplicação, por exemplo detecção de objetos ou inspeção] com redes neurais. O aluno vai montar e rotular um conjunto de imagens, treinar e comparar modelos e escrever os resultados.", r:"Programação em Python\nNoções de aprendizado de máquina (desejável)\nDisponibilidade de [número] horas por semana", b:"", m:"Híbrida", a:["Inteligência Artificial","Visão Computacional","Computação"]},
+  {n:"IC em sistemas embarcados e robótica", tipo:"Nova vaga", t:"IC em sistemas embarcados e robótica", s:"Projeto de [descrever o sistema, por exemplo um robô móvel ou um drone]. O aluno vai programar o microcontrolador, integrar sensores e testar o sistema em bancada e em campo.", r:"Programação em C/C++ ou Python\nNoções de eletrônica\nDisponibilidade de [número] horas por semana", b:"", m:"Presencial", a:["Sistemas Embarcados","Robótica","Controle"]},
+  {n:"IC em ciência de dados", tipo:"Nova vaga", t:"IC em análise de dados de [área]", s:"Projeto de análise de dados de [fonte dos dados]. O aluno vai limpar e organizar os dados, aplicar métodos estatísticos ou de aprendizado de máquina e preparar gráficos e relatório.", r:"Python ou R\nEstatística básica\nDisponibilidade de [número] horas por semana", b:"", m:"Remota", a:["Computação","Inteligência Artificial"]},
+  {n:"IC em materiais, química ou energia", tipo:"Nova vaga", t:"IC em [materiais, química ou energia]: [tema]", s:"Projeto de laboratório em [tema]. O aluno vai preparar amostras, realizar ensaios e registrar resultados, sempre com acompanhamento de [técnico, pós-graduando ou professor].", r:"Estar cursando [curso]\nDisponibilidade de [número] horas por semana, em horário de laboratório", b:"", m:"Presencial", a:["Materiais","Química","Energia"]}
+ ],
+ aviso:[
+  {n:"Procuro aluno para continuar uma IC", t:"Procuro aluno para continuar IC em [tema]", x:"Tenho um projeto de IC em andamento e preciso de um aluno para continuar. Etapa atual: [descrever]. Quem tiver interesse, escreva com seu curso e período.", a:[]},
+  {n:"Abertura de seleção para o grupo", t:"Seleção de IC no grupo [nome do grupo]", x:"O grupo [nome] está recebendo candidatos até [data]. Para se candidatar, envie histórico escolar e currículo.", a:[]},
+  {n:"Reunião de apresentação do laboratório", t:"Conheça o laboratório [nome]", x:"Vou apresentar as linhas de pesquisa do laboratório e as vagas de IC. Dia [data], às [hora], em [local]. Aberto a alunos de qualquer período.", a:[]},
+  {n:"Lembrete de prazo de edital", t:"Prazo do edital [nome do edital] termina em [data]", x:"Lembrando que o prazo de inscrição termina em [data]. Quem quiser orientação para montar a candidatura pode me procurar até [data].", a:[]},
+  {n:"Resultado de seleção", t:"Resultado da seleção de IC do projeto [nome]", x:"A seleção foi concluída. Agradeço a todos que se candidataram. O contato com os aprovados será feito por e-mail institucional.", a:[]}
+ ],
+ evento:[
+  {n:"Seminário do grupo de pesquisa", ty:"Seminário", t:"Seminário do grupo [nome do grupo]", x:"Apresentação dos resultados do grupo e conversa com os alunos de IC. Aberto a quem tiver interesse em pesquisa na área de [área].", a:[]},
+  {n:"Palestra com convidado", ty:"Palestra", t:"Palestra: [tema], com [nome do convidado]", x:"Palestra aberta sobre [tema], seguida de perguntas. Boa oportunidade para quem quer conhecer a área.", a:[]},
+  {n:"Workshop prático", ty:"Workshop", t:"Workshop de [ferramenta ou técnica]", x:"Oficina prática de [ferramenta]. Levar notebook. Vagas limitadas a [número] participantes.", a:[]},
+  {n:"Simpósio de IC do campus", ty:"Simpósio", t:"Simpósio de Iniciação Científica de [campus ou curso]", x:"Apresentação dos trabalhos de IC do período. Alunos podem se inscrever para apresentar pôster até a data de submissão.", a:[]}
+ ]
+};
+function tplMenu(kind){
+  return `<section class="tplmenu authcard" style="max-width:680px;margin:0 0 12px" aria-labelledby="tplh"><h2 id="tplh" style="margin:0 0 4px;font-size:16px">Modelos prontos</h2><p class="hint" style="margin:0 0 8px">Escolha um modelo para preencher o formulário e depois ajuste. Ou ignore e escreva do zero. Complete os trechos entre [colchetes] antes de publicar.</p><div class="chips" role="group" aria-label="Modelos de ${kind}">${TPL[kind].map((x,i) => `<button class="chip" type="button" data-tpl="${kind}:${i}">${esc(x.n)}</button>`).join("")}</div></section>`;
+}
+function tplApply(kind, i){
+  const x = TPL[kind][i]; if (!x) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  const chk = (name, arr) => document.querySelectorAll("input[name="+name+"]").forEach(c => { c.checked = (arr||[]).includes(c.value); });
+  if (kind === "vaga") { set("pTipo", x.tipo); set("pTitle", x.t); set("pSummary", x.s); set("pReq", x.r); set("pBolsa", x.b); set("pMod", x.m); chk("parea", x.a); }
+  else if (kind === "aviso") { set("aTitle", x.t); set("aText", x.x); chk("aarea", x.a); }
+  else { set("eTitle", x.t); set("eType", x.ty); set("eText", x.x); chk("earea", x.a); }
+  const f = document.querySelector("form.pubform"); const first = f && f.querySelector("input[type=text]"); if (first) first.focus();
+  toast("Modelo aplicado. Complete os trechos entre [colchetes].");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-tpl]"); if (b) { const [k, i] = b.dataset.tpl.split(":"); tplApply(k, +i); } });
+function tplPendente(ids){ return ids.some(id => { const el = document.getElementById(id); return el && /\[[^\]]+\]/.test(el.value); }); }
+
 function viewCriarAviso(){
   return `<a class="back" href="#criar">← Voltar para Criar</a><h1>Criar aviso</h1><p class="lede">Um recado curto para os alunos. Aparece no Mural assim que você publicar.</p>
+  ${tplMenu("aviso")}
   <form id="avForm" class="pubform authcard" novalidate style="max-width:680px"><div id="postmsg" role="status" aria-live="polite"></div>
     <label class="field"><span>Título *</span><input id="aTitle" type="text" maxlength="120" required placeholder="Ex.: Procuro aluno para continuar IC em visão computacional"></label>
     <label class="field"><span>Texto *</span><textarea id="aText" rows="4" maxlength="600" required></textarea></label>
@@ -1729,6 +1772,7 @@ function viewCriarAviso(){
 }
 function viewCriarEvento(){
   return `<a class="back" href="#criar">← Voltar para Criar</a><h1>Criar evento</h1><p class="lede">Eventos oficiais ficam em Eventos; os que professores criam aparecem no Mural assim que são publicados.</p>
+  ${tplMenu("evento")}
   <form id="evForm" class="pubform authcard" novalidate style="max-width:680px"><div id="postmsg" role="status" aria-live="polite"></div>
     <label class="field"><span>Nome do evento *</span><input id="eTitle" type="text" maxlength="120" required></label>
     <label class="field"><span>Tipo</span><select id="eType"><option>Congresso</option><option>Simpósio</option><option>Seminário</option><option>Workshop</option><option>Palestra</option><option>Outro</option></select></label>
@@ -1748,6 +1792,7 @@ document.addEventListener("submit", async e => {
   if (!isProf() || !AUTH.api || !AUTH.api.addPost) { msg("Apenas professores podem criar avisos e eventos.", "err"); return; }
   const g = id => $("#"+id).value.trim(), fmt = d => d ? d.split("-").reverse().join("/") : "";
   const areas = [...document.querySelectorAll("input[name="+(ev?"earea":"aarea")+"]:checked")].map(x => x.value);
+  if (tplPendente(ev ? ["eTitle","eText"] : ["aTitle","aText"])) { msg("Ainda há trechos entre [colchetes] do modelo. Complete ou apague antes de publicar.", "err"); return; }
   let data;
   if (ev) {
     if (!g("eTitle") || !g("eDate") || !g("ePlace") || !g("eText") || !g("eContact")) { msg("Preencha os campos marcados com *.", "err"); return; }
@@ -2177,6 +2222,7 @@ function minhasVagasHtml(){
 function viewPublicar(){
   const areas = DISCOVER.map(a => `<label><input type="checkbox" name="parea" value="${esc(a)}"> ${esc(a)}</label>`).join("");
   return `<a class="back" href="#criar">← Voltar para Criar</a><h1>Criar vaga</h1><p class="lede">Professores podem divulgar uma vaga nova ou um projeto que precisa de alguém para continuar (por exemplo, quando o aluno desiste). <strong>A vaga aparece na hora para os alunos, e você pode editar ou apagar depois.</strong> Veja as <a href="#diretrizes">diretrizes de uso</a>.</p>
+  ${tplMenu("vaga")}
   ${AUTH.dbError?'<p class="authwarn" role="alert">O banco de vagas não respondeu. Não é possível publicar agora.</p>':""}
   <form id="pubForm" class="pubform authcard" novalidate style="max-width:680px"><div id="pubmsg" role="status" aria-live="polite"></div>
     <label class="field"><span>Tipo *</span><select id="pTipo"><option>Nova vaga</option><option>Continuidade por desistência</option></select></label>
@@ -2203,6 +2249,7 @@ document.addEventListener("submit", async e => {
   const url = g("pUrl"), dl = g("pDeadline");
   if (!g("pTitle") || !g("pInst") || !g("pSummary") || !g("pContact")) { msg("Preencha os campos marcados com *.", "err"); return; }
   if (!areas.length) { msg("Marque pelo menos uma área.", "err"); return; }
+  if (tplPendente(["pTitle","pSummary","pReq"])) { msg("Ainda há trechos entre [colchetes] do modelo. Complete ou apague antes de publicar.", "err"); return; }
   if (url && !DOMAIN_OK(url)) { msg("O link precisa começar com http:// ou https://.", "err"); $("#pUrl").focus(); return; }
   const deadline = dl ? dl.split("-").reverse().join("/") : "";
   const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true; msg("");
