@@ -56,6 +56,21 @@ button,input,select{font:inherit;color:inherit}
 .bt{display:flex;flex-direction:column}
 .brand small{font-size:13px;color:var(--muted);letter-spacing:.02em}
 .authcard select{max-width:100%;min-width:0}
+
+.ahd{display:flex;gap:12px;align-items:center;margin:0 0 10px}
+.avt{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px}
+.astats{display:flex;flex-wrap:wrap;gap:6px}.astats span{padding:4px 10px;border-radius:999px;background:var(--surface-2,#eef1f6);border:1px solid var(--line);font-size:13px;font-weight:500}
+.filtros{max-width:880px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.filtros label{font-size:13px;font-weight:600;color:var(--muted)}
+.filtros .f-busca{margin-bottom:12px}.filtros .f-busca label,.filtros .fc label{display:block;margin-bottom:4px}
+.filtros input[type=search],.filtros select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,var(--surface));color:var(--fg);min-height:44px}
+.filtros .f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.filtros .f-togs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.filtros .tog{display:inline-flex;margin:0;cursor:pointer}.filtros .tog input{position:absolute;opacity:0;width:1px;height:1px}
+.filtros .tog span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;color:var(--fg);background:var(--surface)}
+.filtros .tog input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.filtros .tog input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.filtros .linkbtn{margin-left:auto}
 .search{flex:1 1 220px;min-width:190px;display:flex}
 @media (max-width:1280px){.brand small{display:none}}
 .search input::placeholder{color:var(--muted);opacity:1}
@@ -1533,7 +1548,7 @@ function alunoResumo(a){
   if (a.horas) t.push(a.horas + " h/semana");
   const n = (a.ics || []).length, agora = vincConf().some(v => v.alunoUid === a.uid);
   t.push(n ? n + " IC" + (n>1?"s":"") + " anterior" + (n>1?"es":"") : (agora ? "Primeira IC, em andamento" : "Sem experiência em IC"));
-  return `<p class="meta" style="margin:0 0 8px">${t.map(esc).join(" · ")}</p>`;
+  return `<div class="astats" style="margin:0 0 10px">${t.map(x => `<span>${esc(x)}</span>`).join("")}</div>`;
 }
 function alunoCv(a){
   const has = (a.ics||[]).length || (a.projetos||[]).length || (a.pubs||[]).length || (a.extra||[]).length || a.idiomas;
@@ -1549,7 +1564,8 @@ function alunoCv(a){
 function alunoCard(a){
   const on = ALUNOS.sel.has(a.uid), prof = isProf(), ics = vincConf().filter(v => v.alunoUid === a.uid);
   const sent = prof ? ALUNOS.vinc.filter(v => v.alunoUid === a.uid && v.profUid === AUTH.user.uid && v.status === "convidado") : [];
-  return `<article class="card"><h3 style="margin:0 0 4px">${esc(a.nome || "Sem nome")}</h3>${a.demo?`<p class="na" style="margin:0 0 4px"><span class="chip" style="cursor:default">Perfil fictício de demonstração</span></p>`:""}${a.curso?`<p class="na" style="margin:0 0 8px">${esc(a.curso)}</p>`:""}`
+  const ini = String(a.nome || "?").trim().split(/\s+/).filter(Boolean).map((w, i, L) => (i === 0 || i === L.length-1) ? w[0] : "").join("").toUpperCase();
+  return `<article class="card"><div class="ahd"><span class="avt" aria-hidden="true">${esc(ini)}</span><div><h3 style="margin:0 0 2px">${esc(a.nome || "Sem nome")}</h3>${a.curso?`<p class="na" style="margin:0">${esc(a.curso)}</p>`:""}</div></div>${a.demo?`<p class="na" style="margin:0 0 8px"><span class="chip" style="cursor:default">Perfil fictício de demonstração</span></p>`:""}`
    + (ics.length ? `<p style="margin:0 0 8px"><span class="mstat ok">Faz IC</span> ${ics.map(v => esc(v.vagaTitulo) + " · " + esc(v.profName||"")).join("; ")}</p>` : `<p class="na" style="margin:0 0 8px">Nenhuma IC em andamento registrada no site.</p>`)
    + (sent.length ? `<p class="na" style="margin:0 0 8px">Convite enviado: ${sent.map(v => esc(v.vagaTitulo)).join("; ")} (aguardando o aluno)</p>` : "")
    + ((a.interesses||[]).length?`<div class="chips" style="margin:0 0 8px">${a.interesses.map(t => `<span class="chip" style="cursor:default">${esc(t)}</span>`).join("")}</div>`:'<p class="na" style="margin:0 0 8px">Sem interesses informados.</p>')
@@ -1590,18 +1606,24 @@ function viewAlunos(){
   <p class="lede">${prof?"Alunos que escolheram compartilhar o perfil com professores. Filtre por área, selecione e convide para uma IC sua.":"Veja outros alunos e quem está em qual IC. Só aparecem alunos que escolheram mostrar o perfil para outros alunos."}</p>
   ${!prof&&!meVisivel?'<p class="hint" role="status">Seu perfil não aparece aqui. Para aparecer para outros alunos, ligue a opção em <a href="#perfil">Perfil</a>.</p>':""}
   <div class="actions" role="group" aria-label="Ver por" style="margin:8px 0"><button class="btn${ics?"":" primary"}" type="button" data-al-mode="alunos" aria-pressed="${!ics}">Alunos</button><button class="btn${ics?" primary":""}" type="button" data-al-mode="ics" aria-pressed="${ics}">ICs em andamento</button></div>
-  <div class="authcard" style="max-width:680px;margin:0 0 12px">
-    <div><label for="al-q">Buscar por nome, curso, interesse${ics?", IC ou professor":""}</label><input type="search" id="al-q" maxlength="60" autocomplete="off" style="width:100%" value="${esc(ALUNOS.q)}"></div>
-    ${ics?"":`<div><label for="al-area">Área de interesse</label><select id="al-area"><option value="">Todas as áreas</option>${areas.map(t => `<option value="${esc(t)}"${ALUNOS.area===t?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
-    <div><label for="al-curso">Curso</label><select id="al-curso"><option value="">Todos os cursos</option>${[...new Set(ALUNOS.items.map(a => (a.curso||"").split(",")[0]).filter(Boolean))].sort().map(t => `<option value="${esc(t)}"${ALUNOS.curso===t?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
-    <div><label for="al-ic">Experiência em IC</label><select id="al-ic"><option value="">Qualquer</option><option value="com"${ALUNOS.ic==="com"?" selected":""}>Já fez IC</option><option value="sem"${ALUNOS.ic==="sem"?" selected":""}>Nunca fez IC</option></select></div>
-    ${prof?`    <div><label for="al-cr">Média (CR) mínima</label><select id="al-cr"><option value="0">Qualquer</option>${[6,7,8,9].map(v => `<option value="${v}"${ALUNOS.crmin===v?" selected":""}>${v},0 ou mais</option>`).join("")}</select></div>
-    <div><label for="al-h">Disponibilidade mínima</label><select id="al-h"><option value="0">Qualquer</option>${[8,12,16].map(v => `<option value="${v}"${ALUNOS.horasmin===v?" selected":""}>${v} h/semana ou mais</option>`).join("")}</select></div>
-    <div><label for="al-ord">Ordenar por</label><select id="al-ord"><option value="">Ordem da lista</option><option value="cr"${ALUNOS.ord==="cr"?" selected":""}>Maior média (CR)</option><option value="ic"${ALUNOS.ord==="ic"?" selected":""}>Mais ICs anteriores</option></select></div>`:""}
-    ${temMeus?`<label class="showpw"><input type="checkbox" id="al-mine"${ALUNOS.mine?" checked":""}> Só quem tem interesse parecido com os do meu perfil</label>`:'<p class="hint">Dica: escolha seus interesses no <a href="#perfil">Perfil</a> para filtrar por interesse parecido.</p>'}
-    <label class="showpw"><input type="checkbox" id="al-livres"${ALUNOS.livres?" checked":""}> Só quem ainda não tem IC</label>
-    ${prof?`<label class="showpw"><input type="checkbox" id="al-sel"${ALUNOS.onlySel?" checked":""}> Mostrar só os selecionados</label>`:""}`}
-  </div>
+  <section class="filtros" aria-label="Filtros da lista">
+    <div class="f-busca"><label for="al-q">Buscar</label><input type="search" id="al-q" maxlength="60" autocomplete="off" placeholder="Nome, curso, interesse${ics?", IC ou professor":""}" value="${esc(ALUNOS.q)}"></div>
+    ${ics?"":`<div class="f-grid">
+      <div class="fc"><label for="al-area">Área de interesse</label><select id="al-area"><option value="">Todas as áreas</option>${areas.map(t => `<option value="${esc(t)}"${ALUNOS.area===t?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
+      <div class="fc"><label for="al-curso">Curso</label><select id="al-curso"><option value="">Todos os cursos</option>${[...new Set(ALUNOS.items.map(a => (a.curso||"").split(",")[0]).filter(Boolean))].sort().map(t => `<option value="${esc(t)}"${ALUNOS.curso===t?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
+      <div class="fc"><label for="al-ic">Experiência em IC</label><select id="al-ic"><option value="">Qualquer</option><option value="com"${ALUNOS.ic==="com"?" selected":""}>Já fez IC</option><option value="sem"${ALUNOS.ic==="sem"?" selected":""}>Nunca fez IC</option></select></div>
+      ${prof?`<div class="fc"><label for="al-cr">Média (CR) mínima</label><select id="al-cr"><option value="0">Qualquer</option>${[6,7,8,9].map(v => `<option value="${v}"${ALUNOS.crmin===v?" selected":""}>${v},0 ou mais</option>`).join("")}</select></div>
+      <div class="fc"><label for="al-h">Disponibilidade</label><select id="al-h"><option value="0">Qualquer</option>${[8,12,16].map(v => `<option value="${v}"${ALUNOS.horasmin===v?" selected":""}>${v} h/semana ou mais</option>`).join("")}</select></div>
+      <div class="fc"><label for="al-ord">Ordenar por</label><select id="al-ord"><option value="">Ordem da lista</option><option value="cr"${ALUNOS.ord==="cr"?" selected":""}>Maior média (CR)</option><option value="ic"${ALUNOS.ord==="ic"?" selected":""}>Mais ICs anteriores</option></select></div>`:""}
+    </div>
+    <div class="f-togs">
+      ${temMeus?`<label class="tog"><input type="checkbox" id="al-mine"${ALUNOS.mine?" checked":""}><span>Interesse parecido com o meu</span></label>`:""}
+      <label class="tog"><input type="checkbox" id="al-livres"${ALUNOS.livres?" checked":""}><span>Ainda sem IC</span></label>
+      ${prof?`<label class="tog"><input type="checkbox" id="al-sel"${ALUNOS.onlySel?" checked":""}><span>Só os selecionados</span></label>`:""}
+      <button class="linkbtn" type="button" data-al-clear>Limpar filtros</button>
+    </div>
+    ${temMeus?"":'<p class="hint" style="margin:8px 0 0">Dica: escolha seus interesses no <a href="#perfil">Perfil</a> para filtrar por interesse parecido.</p>'}`}
+  </section>
   <div id="alunosList" aria-live="polite">${alunosListHtml()}</div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "al-q") { ALUNOS.q = e.target.value; refreshAlunos(); } });
@@ -1617,6 +1639,7 @@ document.addEventListener("change", e => {
   else if (e.target.id === "al-sel") { ALUNOS.onlySel = e.target.checked; refreshAlunos(); }
 });
 document.addEventListener("click", async e => {
+  if (e.target.closest("[data-al-clear]")) { Object.assign(ALUNOS, { q:"", area:"", curso:"", crmin:0, ic:"", horasmin:0, ord:"", mine:false, livres:false, onlySel:false }); render(); return; }
   const m = e.target.closest("[data-al-mode]"); if (m) { ALUNOS.mode = m.dataset.alMode; ALUNOS.inv = null; render(); return; }
   const cv = e.target.closest("[data-al-cv]"); if (cv) { const u = cv.dataset.alCv; if (ALUNOS.open.has(u)) ALUNOS.open.delete(u); else ALUNOS.open.add(u); refreshAlunos(); return; }
   const b = e.target.closest("[data-al-sel]");
