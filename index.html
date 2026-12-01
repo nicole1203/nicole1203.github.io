@@ -405,6 +405,10 @@ ul.plain{margin:0;padding-left:18px}
 .like.pop span{display:inline-block;animation:pop .4s ease-out}
 @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 #app.enter{animation:fadein .2s ease-out}
+ul.sug{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.sug a{display:block;padding:10px 12px;border:1px solid var(--line,#d9e0e8);border-radius:12px;text-decoration:none;color:inherit;background:var(--card,transparent)}
+ul.sug a:hover,ul.sug a:focus-visible{border-color:var(--accent)}
+ul.sug strong{display:block;font-size:.95rem}ul.sug span{display:block;font-size:.85rem;opacity:.75;margin-top:2px}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 [data-pf-int][aria-pressed="true"]:not([aria-label])::before{content:"✓ ";font-weight:700}
 .onb{background:var(--warm);border:1px solid var(--accent);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px;margin:16px 0}
@@ -859,6 +863,14 @@ function forYou(){
   const proc = (perfil && perfil.procura) || [];
   const score = o => o.areas.filter(a => set.has(a)).length*2 + (proc.includes("bolsa") && bolsaCat(o) === "sim" ? 1 : 0) + (proc.includes("voluntaria") && bolsaCat(o) === "vol" ? 1 : 0);
   return ALL.filter(o => !o.sim && !o.hist && (isOpenNow(o) || o.status === "andamento") && o.areas.some(a => set.has(a))).sort((a,b) => score(b) - score(a)).slice(0,3);
+}
+function perfilSug(){
+  if (!perfil || !(perfil.interesses||[]).length) return "";
+  const l = ALL.filter(o => !o.sim && !o.hist && isOpenNow(o) && combina(o) && !isSaved(o.id));
+  const pr = o => { const d = daysLeft(o); return d === null ? 9999 : d; };
+  l.sort((x,y) => pr(x) - pr(y));
+  if (!l.length) return '<div><h3 class="sec">Sugestões para você</h3><p class="hint">Nenhuma oportunidade aberta combina com seus interesses agora. Ative o aviso em Explorar para acompanhar.</p></div>';
+  return `<div><h3 class="sec">Sugestões para você</h3><p class="hint" style="margin:0 0 8px">Oportunidades abertas que combinam com seus interesses, com prazo mais próximo primeiro.</p><ul class="sug">${l.slice(0,4).map(o => { const d = daysLeft(o); return `<li><a href="#op-${o.id}"><strong>${esc(o.title)}</strong><span>${esc(o.short || o.institution)} · ${esc(d !== null ? (d === 0 ? "termina hoje" : d === 1 ? "termina amanhã" : "faltam " + d + " dias") : (o.deadline || ""))}</span></a></li>`; }).join("")}</ul><p style="margin:8px 0 0"><a href="#explorar" data-int-all>Ver todas em Explorar</a></p></div>`;
 }
 function combina(o){ const set = interestSet(); if (!set.size || o.hist || o.sim) return false; if (o.areas.some(a => set.has(a))) return true;
   const own = ((perfil && perfil.interesses) || []).filter(t => !PF_INT().includes(t)).map(norm).filter(t => t.length > 2); if (!own.length) return false;
@@ -2132,7 +2144,7 @@ function viewPerfilLeitura(){
     <p class="proto">Seu perfil fica neste navegador. Nome, curso e interesses também ficam na sua conta e só aparecem para professores se o compartilhamento estiver ligado. Certificados, links e currículo ficam só aqui.</p>
     <div class="pf pfview" style="margin-top:16px">
       <div class="fotobox"><span class="foto">${p.foto?`<img src="${p.foto}" alt="Sua foto" width="96" height="96">`:'<span aria-hidden="true">?</span>'}</span><div><h2 style="margin:0">${esc(p.nome) || "Sem nome"}</h2><div class="na">${[esc(p.curso), esc(p.faculdade)].filter(Boolean).join(" · ")}</div>${anos?`<div class="na">${anos}</div>`:""}</div></div>
-      ${p.interesses.length?`<div><h3 class="sec">Interesses</h3><div class="chips">${p.interesses.map(t=>`<button class="chip" type="button" data-int-go="${esc(t)}" title="Ver vagas de ${esc(t)}">${esc(t)} <span aria-hidden="true">→</span></button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Toque em um interesse para ver as vagas dessa área.</p></div>`:'<p class="hint">Escolha seus interesses para ver o que combina com você primeiro na tela inicial.</p>'}
+      ${p.interesses.length?`<div><h3 class="sec">Interesses</h3><div class="chips">${p.interesses.map(t=>`<button class="chip" type="button" data-int-go="${esc(t)}" title="Ver vagas de ${esc(t)}">${esc(t)} <span aria-hidden="true">→</span></button>`).join("")}</div><p class="hint" style="margin:6px 0 0">Toque em um interesse para ver as vagas dessa área.</p></div>`:'<p class="hint">Escolha seus interesses para ver o que combina com você primeiro na tela inicial.</p>'}${perfilSug()}
       ${p.sobre?`<div><h3 class="sec">Sobre</h3><p style="margin:0">${esc(p.sobre)}</p></div>`:""}
       <dl class="kv">${row("Procura", proc)}${row("Horas por semana", esc(p.horas))}${row("Habilidades e idiomas", esc(p.skills))}${row("E-mail", esc(p.email))}${row("Telefone", esc(p.telefone))}</dl>
       ${p.links.length?`<div><h3 class="sec">Links</h3><ul class="plain">${p.links.map(l=>`<li><a href="${ur(l.u)}" target="_blank" rel="noopener noreferrer">${esc(l.r)}</a></li>`).join("")}</ul></div>`:""}
