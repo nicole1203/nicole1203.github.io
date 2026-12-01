@@ -47,7 +47,7 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;flex-direction:row;align-items:center;gap:8px;text-decoration:none;color:var(--fg);flex-shrink:0}
 .brand b{font-size:18px;letter-spacing:-.01em}
@@ -55,7 +55,8 @@ button,input,select{font:inherit;color:inherit}
 .logo{width:38px;height:38px;flex-shrink:0;border-radius:10px}
 .bt{display:flex;flex-direction:column}
 .brand small{font-size:13px;color:var(--muted);letter-spacing:.02em}
-.search{flex:1;min-width:0;display:flex}
+.search{flex:1 1 220px;min-width:190px;display:flex}
+@media (max-width:1280px){.brand small{display:none}}
 .search input::placeholder{color:var(--muted);opacity:1}
 .search input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .topnav{display:flex;gap:4px}
@@ -114,7 +115,7 @@ button,input,select{font:inherit;color:inherit}
   .bottomnav a[aria-current="page"]{color:var(--accent);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
   main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 }
-@media (max-width:1100px) and (min-width:861px){.top-in{gap:8px}.topnav{flex:1;min-width:0;justify-content:center}.topnav a{padding:8px 7px;font-size:14px}.topnav a.addtop{display:none}.brand small{display:none}.search{min-width:0;flex:0 1 150px}}
+@media (max-width:1100px) and (min-width:861px){.top-in{gap:8px}.topnav{flex:1;min-width:0;justify-content:center}.topnav a{padding:8px 7px;font-size:14px}.topnav a.addtop{display:none}.brand small{display:none}.search{min-width:170px;flex:0 1 200px}.topnav a{padding:8px 6px}}
 main,.foot{overflow-wrap:anywhere}
 body{overflow-x:clip}
 @media (max-width:720px){
