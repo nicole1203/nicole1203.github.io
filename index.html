@@ -1203,7 +1203,7 @@ function slug(v){ return norm(v).replace(/[^a-z0-9]+/g,"-"); }
 
 function verTodos(k,n,max){ return n>max ? `<p class="seeall"><button class="btn" type="button" data-seeall="${k}">Ver todos (${n}) no Explorar</button></p>` : ""; }
 function viewInicio(){
-  const counts = {}; ALL.forEach(o => o.areas.forEach(a => counts[a]=(counts[a]||0)+1));
+  const counts = {}; ALL.filter(isOpenNow).forEach(o => o.areas.forEach(a => counts[a]=(counts[a]||0)+1));
   const topics = DISCOVER.filter(t => counts[t]);
   const REAL = ALL.filter(o => !o.sim && !o.hist), SIMS = ALL.filter(o => o.sim);
   const abertas = sorted(REAL.filter(isOpenNow));
@@ -2466,7 +2466,7 @@ document.addEventListener("click", e => {
   const s = e.target.closest("[data-save]"); if (s) { if (isSaved(s.dataset.save) && !s.hasAttribute("data-unsave")) { popId = s.id; toast("Esta oportunidade já está salva. Para remover, abra Salvos."); render(); return; } toggleSave(s.dataset.save); return; }
   const a = e.target.closest("[data-alert]"); if (a) { toggleAlert(a.dataset.alert); return; }
   const ig = e.target.closest("[data-int-go]"); if (ig) { const v = ig.dataset.intGo; clearFilters(); F.onlyOpen = false; if (ALL.some(o => !o.sim && !o.hist && o.areas.includes(v))) F.area = v; else { F.q = v; const q = $("#q"); if (q) q.value = v; } go("explorar"); return; }
-  const t = e.target.closest("[data-topic]"); if (t) { clearFilters(); F.onlyOpen = false; F.q=""; $("#q").value=""; F.area = t.dataset.topic; go("explorar"); return; }
+  const t = e.target.closest("[data-topic]"); if (t) { clearFilters(); F.q=""; $("#q").value=""; F.area = t.dataset.topic; go("explorar"); return; }
   const rm = e.target.closest("[data-rm]");
   if (rm) { const [k,v] = rm.dataset.rm.split(/:(.*)/s); if (F[k] instanceof Set) F[k].delete(v); else { F[k] = ""; if (k==="q") $("#q").value=""; } render(); return; }
   if (e.target.closest("#openF")) { filtersOpen = true; render(); $("#filters")?.querySelector("input,select")?.focus(); return; }
